@@ -18,6 +18,7 @@ sourceSets {
             implementation(libs.bundles.alchemist)
             implementation(libs.caffeine)
             implementation(libs.bundles.collektive)
+            runtimeOnly(libs.alchemist.kotlinscript)
         }
         resources {
             srcDir("src/main/yaml")
@@ -88,37 +89,33 @@ fun String.capitalizeString(): String = this.replaceFirstChar {
 }
 
 /*
- * Scan the folder with the simulation files, and create a task for each one of them.
+ * Scan the folder with the simulation scripts, and create a task for each one of them.
+ * Scripts do not support YAML `--override`s: run options reach them as `carol.*` system properties
+ * (see it.unibo.collektive.alchemist.configureRun).
  */
-file("src/main/yaml")
+file("src/main/kts")
     .listFiles()
-    ?.filter { it.extension == "yml" }
-    ?.sortedBy { it.nameWithoutExtension }
+    ?.filter { it.name.endsWith(".alchemist.kts") }
+    ?.sortedBy { it.name }
     ?.forEach {
+        val scenario = it.name.removeSuffix(".alchemist.kts")
         fun basetask(name: String, additionalConfiguration: JavaExec.() -> Unit = {}) = tasks.register<JavaExec>(name) {
-            description = "Launches graphic simulation ${it.nameWithoutExtension}"
+            description = "Launches graphic simulation $scenario"
             mainClass.set("it.unibo.alchemist.Alchemist")
             classpath = sourceSets["main"].runtimeClasspath
             // effects/, data/ and the analysis scripts live at the repository root
             workingDir = rootDir
-            args("run", it.absolutePath)
+            args("run", it.absolutePath, "--verbosity", "error")
             if (System.getenv("CI") == "true") {
-                args("--override", "terminate: { type: AfterTime, parameters: [2] } ")
+                systemProperty("carol.endTime", 2)
             } else {
                 this.additionalConfiguration()
             }
         }
-        val capitalizedName = it.nameWithoutExtension.capitalizeString()
+        val capitalizedName = scenario.capitalizeString()
         val graphic by basetask("run${capitalizedName}Graphic") {
             group = alchemistGroupGraphic
-            args(
-                "--override",
-                "monitors: { type: SwingGUI, parameters: { graphics: effects/${it.nameWithoutExtension}.json } }",
-                "--override",
-                "launcher: { parameters: { batch: [], autoStart: false } }",
-                "--verbosity",
-                "error",
-            )
+            systemProperty("carol.effects", "effects/$scenario.json")
         }
         runAllGraphic.dependsOn(graphic)
         val batch by basetask("run${capitalizedName}Batch") {
@@ -126,10 +123,6 @@ file("src/main/yaml")
             description = "Launches batch experiments for $capitalizedName"
             maxHeapSize = "${minOf(heap.toInt(), Runtime.getRuntime().availableProcessors() * taskSize)}m"
             rootProject.file("data").mkdirs()
-            args(
-                "--verbosity",
-                "error",
-            )
         }
         runAllBatch.dependsOn(batch)
     }
