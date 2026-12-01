@@ -36,11 +36,12 @@ publishOnCentral {
     scmConnection.set("scm:git:https://github.com/angelacorte/carol-experiments")
 }
 
-signing {
-    val signingKey: String? by project
-    val signingPassword: String? by project
-    useInMemoryPgpKeys(signingKey, signingPassword)
-}
+// Signing disabled until SIGNING_KEY / SIGNING_PASSWORD are set up:
+// signing {
+//     val signingKey: String? by project
+//     val signingPassword: String? by project
+//     useInMemoryPgpKeys(signingKey, signingPassword)
+// }
 
 publishing {
     publications {
@@ -50,7 +51,16 @@ publishing {
                 developers {
                     developer {
                         name.set("Angela Cortecchia")
+                        email.set("angela.cortecchia@unibo.it")
                         url.set("https://github.com/angelacorte")
+                    }
+                    developer {
+                        name.set("Danilo Pianini")
+                        email.set("danilo.pianini@unibo.it")
+                    }
+                    developer {
+                        name.set("Alessandro Papadopoulos")
+                        email.set("alpapa@dtu.dk")
                     }
                 }
             }
