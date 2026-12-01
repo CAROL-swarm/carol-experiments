@@ -1,3 +1,14 @@
+## [3.0.11](https://github.com/angelacorte/carol-experiments/compare/3.0.10...3.0.11) (2026-12-01)
+
+### Dependency updates
+
+* **core-deps:** update dependency it.unibo.collektive.collektive-plugin to v31 ([#275](https://github.com/angelacorte/carol-experiments/issues/275)) ([dec891b](https://github.com/angelacorte/carol-experiments/commit/dec891b689767db675da135ed045a2c75d2223ab))
+* **deps:** update gradle to v9.9.3 ([#274](https://github.com/angelacorte/carol-experiments/issues/274)) ([e5a4952](https://github.com/angelacorte/carol-experiments/commit/e5a49529d85d10a1819acbd1f04f1a28e6f9b356))
+
+### General maintenance
+
+* **release:** update gradle.properties .env versions to 3.0.10 [skip ci] ([562b0ce](https://github.com/angelacorte/carol-experiments/commit/562b0ce9f8edaea7deb85bbe1c999f3a21804954))
+
 ## [3.0.10](https://github.com/angelacorte/carol-experiments/compare/3.0.9...3.0.10) (2026-11-27)
 
 ### Dependency updates
