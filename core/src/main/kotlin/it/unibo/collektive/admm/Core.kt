@@ -28,7 +28,7 @@ import kotlin.time.ExperimentalTime
  * Aggregate entrypoint: runs the distributed ADMM control loop and, once every [controlPeriod] milliseconds,
  * applies the resulting velocity through the [actuator].
  *
- * @return the time left before the next control application.
+ * @return the device state after this round: updated by the [actuator] when the period elapsed, unchanged otherwise.
  */
 @OptIn(ExperimentalTime::class)
 context(
@@ -36,18 +36,18 @@ context(
     solver: Solver,
     timeSensor: TimeSensor,
 )
-fun Aggregate<Int>.admmEntrypoint(
+inline fun <reified ID : Comparable<ID>> Aggregate<ID>.admmEntrypoint(
     controlPeriod: Double,
     device: Device,
     uNominal: DoubleArray,
     localCLF: List<CLF>,
     localCBF: List<CBF>,
     pairwiseCBF: List<CBF>,
-): Duration {
+): Device {
     val timeLeft = sharedTimeLeftTo(timeSensor.getTimeAsInstant(), controlPeriod.milliseconds)
     val controlPeriodSeconds = Duration.convert(controlPeriod, DurationUnit.MILLISECONDS, DurationUnit.SECONDS)
     // device snapshots
-    evolve(device) { previous ->
+    return evolve(device) { previous ->
         solver.setupLocalModel(previous, localCLF, localCBF)
         val control = admm(previous, uNominal, controlPeriodSeconds, pairwiseCBF)
         when {
@@ -55,10 +55,11 @@ fun Aggregate<Int>.admmEntrypoint(
             else -> previous
         }
     }
-    return timeLeft
 }
 
+// Inline + reified because gossipMax (in residualUpdate) requires a reified ID.
 context(solver: Solver)
+@PublishedApi
 internal inline fun <reified ID : Comparable<ID>> Aggregate<ID>.admm(
     device: Device,
     uNominal: DoubleArray,
@@ -178,7 +179,8 @@ fun <ID : Comparable<ID>> Aggregate<ID>.coreADMM(
 fun <ID : Comparable<ID>> Aggregate<ID>.isOwnerOf(otherID: ID): Boolean =
     localId != otherID && minOf(localId, otherID) == localId
 
-private inline fun <reified ID : Comparable<ID>> Aggregate<ID>.residualUpdate(
+@PublishedApi
+internal inline fun <reified ID : Comparable<ID>> Aggregate<ID>.residualUpdate(
     settings: QpSettings,
     output: ControlAndDuals<ID>,
     previousSuggested: Map<ID, SuggestedControl>,
@@ -194,11 +196,13 @@ private inline fun <reified ID : Comparable<ID>> Aggregate<ID>.residualUpdate(
     return Residuals(primalResidualGlobal, dualResidualGlobal)
 }
 
+@PublishedApi
 internal fun confidence(primalResidual: Double, dualResidual: Double, tolerance: Tolerance): Double {
     val error = max(primalResidual / tolerance.primal, dualResidual / tolerance.dual)
     return if (error <= 1.0) 1.0 else 1.0 / error
 }
 
+@PublishedApi
 internal data class EdgeInfo(
     val device: Device,
     val suggestedControl: SuggestedControl = SuggestedControl(),
