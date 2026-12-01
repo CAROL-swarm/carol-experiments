@@ -41,7 +41,11 @@ val defaultQpSettings: QpSettings =
  * [communicationDistance] is deployed only when not null.
  */
 @Suppress("LongParameterList")
-context(_: Incarnation<Any?, Euclidean2DPosition>, _: RandomGenerator, environment: Environment<Any?, Euclidean2DPosition>)
+context(
+    _: Incarnation<Any?, Euclidean2DPosition>,
+    _: RandomGenerator,
+    environment: Environment<Any?, Euclidean2DPosition>
+)
 fun DeploymentsContext<Any?, Euclidean2DPosition>.robot(
     x: Double,
     y: Double,
@@ -75,14 +79,22 @@ fun DeploymentsContext<Any?, Euclidean2DPosition>.robot(
 /**
  * Deploys the target with id [id] at ([x], [y]).
  */
-context(_: Incarnation<Any?, Euclidean2DPosition>, _: RandomGenerator, environment: Environment<Any?, Euclidean2DPosition>)
+context(
+    _: Incarnation<Any?, Euclidean2DPosition>,
+    _: RandomGenerator,
+    environment: Environment<Any?, Euclidean2DPosition>
+)
 fun DeploymentsContext<Any?, Euclidean2DPosition>.target(x: Double, y: Double, id: Int) =
     deploy(Point(environment, x, y)) { contextOf<Node<Any?>>().setAll("Target" to id) }
 
 /**
  * Deploys a static obstacle centred in ([x], [y]) with safety [radius] and extra [margin].
  */
-context(_: Incarnation<Any?, Euclidean2DPosition>, _: RandomGenerator, environment: Environment<Any?, Euclidean2DPosition>)
+context(
+    _: Incarnation<Any?, Euclidean2DPosition>,
+    _: RandomGenerator,
+    environment: Environment<Any?, Euclidean2DPosition>
+)
 fun DeploymentsContext<Any?, Euclidean2DPosition>.obstacle(
     x: Double,
     y: Double,
